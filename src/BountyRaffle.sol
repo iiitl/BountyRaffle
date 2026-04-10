@@ -108,7 +108,7 @@ contract BountyRaffle is IAutomationCompatible {
         emit EnteredRound(roundId, msg.sender);
     }
 
-    function closeRoundWithPseudoRandom(uint256 roundId) external {
+    function closeRoundWithPseudoRandom(uint256 roundId) public {
         Round storage round = rounds[roundId];
         _assertClosableRound(roundId, round);
 
@@ -119,8 +119,11 @@ contract BountyRaffle is IAutomationCompatible {
         _finalizeRound(roundId, winnerIndex);
     }
 
-    function setTreasury(address newTreasury) external {
+    function setTreasury(address newTreasury) external onlyInstructor {
+        if(newTreasury == address(0)) revert InvalidAddress();
+        address oldTreasury = treasury;
         treasury = newTreasury;
+        emit TreasuryUpdated(oldTreasury, newTreasury);
     }
 
     function setInstructorFeeBps(uint16 newFeeBps) external onlyInstructor {

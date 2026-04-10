@@ -18,6 +18,49 @@ contract BountyRaffleTest is Test {
         vm.deal(bob, 10 ether);
     }
 
+    function testonlyInstructorCanSetTreasury() external {
+        address newTreasury = makeAddr("newTreasury");
+
+        vm.prank(alice);
+        vm.expectRevert(BountyRaffle.OnlyInstructor.selector);
+        raffle.setTreasury(newTreasury);
+
+        vm.prank(instructor);
+        raffle.setTreasury(newTreasury);
+
+        assertEq(raffle.treasury(), newTreasury);
+
+    }
+
+    function testRevertIfTreasuryIsZeroAddress() external {
+        vm.prank(instructor);
+
+        vm.expectRevert(BountyRaffle.InvalidAddress.selector);
+        raffle.setTreasury(address(0));
+
+        vm.prank(instructor);
+        raffle.setTreasury(address(1));
+
+        assertEq(raffle.treasury(), address(1));
+    }
+
+    function testEmitTreasuryUpdatedEvent() external {
+
+        address oldTreasury = treasury;
+        address newTreasury = makeAddr("newTreasury");
+
+        vm.expectEmit(true, true, false, false);
+        emit BountyRaffle.TreasuryUpdated(oldTreasury, newTreasury);
+
+        vm.prank(instructor);
+        raffle.setTreasury(newTreasury);
+
+        assertEq(raffle.treasury(), newTreasury);
+
+    }
+
+
+
     function testCreateRoundByInstructor() external {
         vm.prank(instructor);
         uint256 roundId = raffle.createRound("Week 1", 0.1 ether, uint64(block.timestamp + 1 days), 100);
@@ -30,6 +73,7 @@ contract BountyRaffleTest is Test {
         assertEq(entryFee, 0.1 ether);
         assertEq(maxParticipants, 100);
     }
+
 
     function testEnterAndCloseRound() external {
         vm.prank(instructor);
