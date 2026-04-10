@@ -18,6 +18,46 @@ contract BountyRaffleTest is Test {
         vm.deal(bob, 10 ether);
     }
 
+    function testOnlyInstructorCanClaimInstructorFees() external {
+
+        vm.prank(alice);
+        vm.expectRevert(BountyRaffle.OnlyInstructor.selector);
+        raffle.claimInstructorFees();
+
+    }
+
+    function testRevertIfAccruedInstructorFeesIsZero() external {
+
+        vm.prank(instructor);
+        vm.expectRevert("No fees to claim");
+        raffle.claimInstructorFees();
+
+    }
+
+    function testTrackTransfer() external {
+
+        vm.prank(instructor);
+        uint256 roundId = raffle.createRound("Week 1", 0.1 ether, uint64(block.timestamp + 5), 10);
+
+        vm.prank(alice);
+        raffle.enterRound{value: 0.1 ether}(roundId);
+
+        vm.prank(bob);
+        raffle.enterRound{value: 0.1 ether}(roundId);
+
+        vm.warp(block.timestamp + 6);
+        raffle.closeRoundWithPseudoRandom(roundId);
+
+        uint256 initFee = raffle.accruedInstructorFees();
+        uint256 oldBalance = treasury.balance;
+
+        vm.prank(instructor);
+        raffle.claimInstructorFees();
+
+        assertEq(treasury.balance, oldBalance + 0.01 ether);
+    }
+
+
     function testCreateRoundByInstructor() external {
         vm.prank(instructor);
         uint256 roundId = raffle.createRound("Week 1", 0.1 ether, uint64(block.timestamp + 1 days), 100);

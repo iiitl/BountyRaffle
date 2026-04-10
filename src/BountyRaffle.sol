@@ -108,7 +108,7 @@ contract BountyRaffle is IAutomationCompatible {
         emit EnteredRound(roundId, msg.sender);
     }
 
-    function closeRoundWithPseudoRandom(uint256 roundId) external {
+    function closeRoundWithPseudoRandom(uint256 roundId) public {
         Round storage round = rounds[roundId];
         _assertClosableRound(roundId, round);
 
@@ -131,8 +131,17 @@ contract BountyRaffle is IAutomationCompatible {
     }
 
     // TODO (Issue #4): complete this flow with CEI and robust tests.
-    function claimInstructorFees() external {
-        revert NotImplemented();
+    function claimInstructorFees() external onlyInstructor {
+
+         uint256 amount = accruedInstructorFees;
+        require(amount > 0, "No fees to claim");
+
+        accruedInstructorFees = 0;
+        
+        (bool success, ) = treasury.call{value: amount}("");
+        require(success, "Transfer failed");
+
+        emit InstructorFeesClaimed(treasury, amount);
     }
 
     function configureVrf(
