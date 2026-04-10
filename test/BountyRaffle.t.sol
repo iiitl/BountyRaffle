@@ -49,5 +49,36 @@ contract BountyRaffleTest is Test {
         assertTrue(winner == alice || winner == bob);
     }
 
+    function testSetInstructorFeeBpsMaxBoundary() external {
+        uint16 maxFee = raffle.MAX_FEE_BPS();
+        vm.prank(instructor);
+        raffle.setInstructorFeeBps(maxFee);
+
+        assertEq(raffle.instructorFeeBps(), maxFee);
+    }
+
+    function testSetInstructorFeeBpsAboveMaxReverts() external {
+        uint16 maxFee = raffle.MAX_FEE_BPS();
+        vm.prank(instructor);
+        vm.expectRevert(BountyRaffle.InvalidFeeBps.selector);
+
+        raffle.setInstructorFeeBps(maxFee + 1);
+    }
+
+    function testSetInstructorFeeBpsOnlyInstructor() external {
+        vm.prank(alice);
+        vm.expectRevert(BountyRaffle.OnlyInstructor.selector);
+
+        raffle.setInstructorFeeBps(100);
+    }
+
+    function testSetInstructorFeeBpsEmitsEvent() external {
+        uint16 newFee = 100;
+        vm.prank(instructor);
+
+        vm.expectEmit(true, true, false, false);
+        emit BountyRaffle.FeeBpsUpdated(500, newFee);
+        raffle.setInstructorFeeBps(newFee);
+        }
     // TODO (Issue #5/#6/#7/#10): expand lifecycle, automation, pagination, and invariant tests.
 }
