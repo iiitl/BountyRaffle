@@ -108,7 +108,7 @@ contract BountyRaffle is IAutomationCompatible {
         emit EnteredRound(roundId, msg.sender);
     }
 
-    function closeRoundWithPseudoRandom(uint256 roundId) external {
+    function closeRoundWithPseudoRandom(uint256 roundId) public {
         Round storage round = rounds[roundId];
         _assertClosableRound(roundId, round);
 
@@ -188,10 +188,14 @@ contract BountyRaffle is IAutomationCompatible {
         view
         returns (address[] memory)
     {
-        roundId;
-        start;
-        count;
-        revert NotImplemented();
+        if (roundId >=nextRoundId) revert InvalidRound();
+        require(start<=participants[roundId].length,"No of participants in this round is smaller Starting point");
+        if(start+count>participants[roundId].length) count = participants[roundId].length-start;
+        address[] memory people=new address[](count);
+        for(uint256 i=0;i<count;++i){
+            people[i]=(participants[roundId][start+i]);
+        }
+        return people;
     }
 
     function getParticipantCount(uint256 roundId) external view returns (uint256) {

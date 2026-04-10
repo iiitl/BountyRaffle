@@ -48,6 +48,53 @@ contract BountyRaffleTest is Test {
         assertEq(uint256(status), uint256(BountyRaffle.RoundStatus.Finalized));
         assertTrue(winner == alice || winner == bob);
     }
+    function fillRound(uint256 roundId, uint256 count) internal {
+    for (uint160 i = 1; i <= count; i++) {
+        address user = address(i + 100);
+        vm.deal(user, 1 ether);
+        vm.prank(user);
+        raffle.enterRound{value: 0.1 ether}(roundId);
+    }
+}
+
+function testGetParticipantsSuccess() public {
+    vm.prank(instructor);
+    uint256 roundId = raffle.createRound("Test", 0.1 ether, uint64(block.timestamp + 1 days), 10);
+    fillRound(roundId, 5);
+
+    address[] memory results = raffle.getParticipants(roundId, 1, 2);
+
+    assertEq(results.length, 2);
+    assertEq(results[0], address(102));
+    assertEq(results[1], address(103));
+}
+
+function testGetParticipants_Clamping() public {
+    vm.prank(instructor);
+    uint256 roundId = raffle.createRound("Test", 0.1 ether, uint64(block.timestamp + 1 days), 10);
+    fillRound(roundId, 3);
+
+    address[] memory results = raffle.getParticipants(roundId, 1, 10);
+
+    assertEq(results.length, 2);
+}
+
+function testGetParticipantsRevertInvalidStart() public {
+    vm.prank(instructor);
+    uint256 roundId = raffle.createRound("Test", 0.1 ether, uint64(block.timestamp + 1 days), 10);
+    fillRound(roundId, 2);
+
+    vm.expectRevert("No of participants in this round is smaller Starting point");
+    raffle.getParticipants(roundId, 5, 1);
+}
+
+function testGetParticipantsEmptyReturn() public {
+    vm.prank(instructor);
+    uint256 roundId = raffle.createRound("Test", 0.1 ether, uint64(block.timestamp + 1 days), 10);
+    
+    address[] memory results = raffle.getParticipants(roundId, 0, 0);
+    assertEq(results.length, 0);
+}
 
     // TODO (Issue #5/#6/#7/#10): expand lifecycle, automation, pagination, and invariant tests.
 }
