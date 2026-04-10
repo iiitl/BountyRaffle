@@ -179,7 +179,7 @@ contract BountyRaffle is IAutomationCompatible {
     // TODO (Issue #6): add stronger validation for performData.
     function performUpkeep(bytes calldata performData) external override {
         uint256 roundId = abi.decode(performData, (uint256));
-        closeRoundWithPseudoRandom(roundId);
+        // closeRoundWithPseudoRandom(roundId);
     }
 
     // TODO (Issue #7): implement pagination helper with boundary-safe behavior.
