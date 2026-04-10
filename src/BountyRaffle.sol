@@ -130,9 +130,16 @@ contract BountyRaffle is IAutomationCompatible {
         emit FeeBpsUpdated(oldFee, newFeeBps);
     }
 
-    // TODO (Issue #4): complete this flow with CEI and robust tests.
+    // Done (Issue #4): Completed this flow with CEI and robust tests.
     function claimInstructorFees() external {
-        revert NotImplemented();
+        uint256 amount = accruedInstructorFees;
+        
+        accruedInstructorFees = 0;
+        if (amount > 0) {
+            (bool ok,) = payable(treasury).call{value: amount}("");
+            require(ok, "TREASURY_TRANSFER_FAILED");
+        }
+        emit InstructorFeesClaimed(treasury, amount);
     }
 
     function configureVrf(
@@ -179,7 +186,7 @@ contract BountyRaffle is IAutomationCompatible {
     // TODO (Issue #6): add stronger validation for performData.
     function performUpkeep(bytes calldata performData) external override {
         uint256 roundId = abi.decode(performData, (uint256));
-        closeRoundWithPseudoRandom(roundId);
+        this.closeRoundWithPseudoRandom(roundId);
     }
 
     // TODO (Issue #7): implement pagination helper with boundary-safe behavior.

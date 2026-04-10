@@ -5,6 +5,7 @@ broadcast/
 
 # Libraries
 lib/
+lib/forge-std
 
 # Environment
 .env
