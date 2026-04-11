@@ -15,6 +15,8 @@ contract Handler is Test {
     uint256[] public activeRoundIds;
     mapping(uint256 => bool) public isRoundFinalized;
 
+    address[] public allParticipants;
+
     constructor(BountyRaffle _raffle) {
         raffle = _raffle;
     }
@@ -55,6 +57,7 @@ contract Handler is Test {
         vm.prank(participant);
         try raffle.enterRound{value: entryFee}(roundId) {
             ghost_totalPaidIn += entryFee;
+            allParticipants.push(participant);
         } catch {
             // If it reverts, we don't update our ghost variable
         }
@@ -84,10 +87,9 @@ contract Handler is Test {
         uint256 expectedPayout = pool - fee;
 
         try raffle.closeRoundWithPseudoRandom(roundId) {
-            ghost_totalDistributed += expectedPayout;
             isRoundFinalized[roundId] = true;
         } catch {
-            // Round finalize failed (e.g. winner transfer failed)
+            // Round finalize failed
         }
     }
 
@@ -96,5 +98,34 @@ contract Handler is Test {
         
         vm.prank(raffle.instructor());
         raffle.setInstructorFeeBps(newFeeBps);
+    }
+
+    function withdrawPayout(uint256 participantIndex) public {
+        if (allParticipants.length == 0) return;
+        address participant = allParticipants[participantIndex % allParticipants.length];
+        
+        uint256 balanceBefore = address(participant).balance;
+        uint256 pending = raffle.pendingWithdrawals(participant);
+        if (pending == 0) return;
+
+        vm.prank(participant);
+        try raffle.withdrawPayout() {
+            uint256 balanceAfter = address(participant).balance;
+            ghost_totalDistributed += (balanceAfter - balanceBefore);
+        } catch {}
+    }
+
+    function claimInstructorFees() public {
+        uint256 fees = raffle.accruedInstructorFees();
+        if (fees == 0) return;
+
+        address treasury = raffle.treasury();
+        uint256 balanceBefore = address(treasury).balance;
+
+        // Any address can trigger the claim since it goes to treasury
+        raffle.claimInstructorFees();
+        
+        uint256 balanceAfter = address(treasury).balance;
+        ghost_totalDistributed += (balanceAfter - balanceBefore);
     }
 }
