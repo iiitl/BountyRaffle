@@ -108,4 +108,46 @@ contract BountyRaffleAutomationTest is Test {
         vm.expectRevert(BountyRaffle.InvalidRound.selector);
         raffle.performUpkeep(performData);
     }
+
+    function testCheckUpkeepFalseIfNoParticipants() external {
+        vm.prank(instructor);
+        raffle.createRound("Empty Round", 0.1 ether, uint64(block.timestamp + 10), 10);
+        
+        vm.warp(block.timestamp + 11);
+        
+        (bool upkeepNeeded, ) = raffle.checkUpkeep("");
+        assertFalse(upkeepNeeded, "Upkeep should be false if no participants");
+    }
+
+    function testCheckUpkeepFalseIfAlreadyFinalized() external {
+        vm.prank(instructor);
+        uint256 roundId = raffle.createRound("Quick Round", 0.1 ether, uint64(block.timestamp + 10), 10);
+        vm.prank(alice);
+        raffle.enterRound{value: 0.1 ether}(roundId);
+        
+        vm.warp(block.timestamp + 11);
+        
+        // Finalize manually first
+        raffle.closeRoundWithPseudoRandom(roundId);
+        
+        (bool upkeepNeeded, ) = raffle.checkUpkeep("");
+        assertFalse(upkeepNeeded, "Upkeep should be false if round already finalized");
+    }
+
+    function testPerformUpkeepRevertsIfAlreadyFinalized() external {
+        vm.prank(instructor);
+        uint256 roundId = raffle.createRound("Quick Round", 0.1 ether, uint64(block.timestamp + 10), 10);
+        vm.prank(alice);
+        raffle.enterRound{value: 0.1 ether}(roundId);
+        
+        vm.warp(block.timestamp + 11);
+        bytes memory performData = abi.encode(roundId);
+        
+        // Finalize manually first
+        raffle.closeRoundWithPseudoRandom(roundId);
+        
+        // Now automation tries to close it again
+        vm.expectRevert(BountyRaffle.RoundNotClosable.selector);
+        raffle.performUpkeep(performData);
+    }
 }
