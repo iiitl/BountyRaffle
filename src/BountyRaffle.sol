@@ -131,7 +131,7 @@ contract BountyRaffle is IAutomationCompatible {
     }
 
     // Done (Issue #4): Completed this flow with CEI and robust tests.
-    function claimInstructorFees() external {
+    function claimInstructorFees() external onlyInstructor {
         uint256 amount = accruedInstructorFees;
         
         accruedInstructorFees = 0;

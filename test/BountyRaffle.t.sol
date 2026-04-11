@@ -48,6 +48,43 @@ contract BountyRaffleTest is Test {
         assertEq(uint256(status), uint256(BountyRaffle.RoundStatus.Finalized));
         assertTrue(winner == alice || winner == bob);
     }
+    function testClaimInstructorFeesPositive() external {
+        vm.prank(instructor);
+        uint256 roundId = raffle.createRound("Week 1", 1 ether, uint64(block.timestamp + 5), 10);
 
+        vm.prank(alice);
+        raffle.enterRound{value: 1 ether}(roundId);
+
+        vm.prank(bob);
+        raffle.enterRound{value: 1 ether}(roundId);
+
+        vm.warp(block.timestamp + 6);
+        raffle.closeRoundWithPseudoRandom(roundId);
+
+        uint256 accrued = raffle.accruedInstructorFees();
+        assertGt(accrued, 0);
+
+        uint256 treasuryBalanceBefore = treasury.balance;
+
+        vm.prank(instructor);
+        raffle.claimInstructorFees();
+
+        assertEq(raffle.accruedInstructorFees(), 0);
+        assertEq(treasury.balance, treasuryBalanceBefore + accrued);
+    }
+    function testClaimInstructorFeesZero() external {
+        uint256 treasuryBalanceBefore = treasury.balance;
+
+        vm.prank(instructor);
+        raffle.claimInstructorFees();
+
+        assertEq(raffle.accruedInstructorFees(), 0);
+        assertEq(treasury.balance, treasuryBalanceBefore);
+    }
+    function testClaimInstructorFeesUnauthorized() external {
+        vm.expectRevert(BountyRaffle.OnlyInstructor.selector);
+        vm.prank(alice);
+        raffle.claimInstructorFees();
+    }
     // TODO (Issue #5/#6/#7/#10): expand lifecycle, automation, pagination, and invariant tests.
 }
