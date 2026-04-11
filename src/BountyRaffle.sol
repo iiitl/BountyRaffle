@@ -50,6 +50,7 @@ contract BountyRaffle is IAutomationCompatible {
     error IncorrectEntryFee();
     error NoParticipants();
     error NotImplemented();
+    error InvalidPerformData();
 
     event RoundCreated(uint256 indexed roundId, string name, uint256 entryFee, uint256 closeTimestamp);
     event EnteredRound(uint256 indexed roundId, address indexed participant);
@@ -166,8 +167,13 @@ contract BountyRaffle is IAutomationCompatible {
     }
 
     // TODO (Issue #6): improve scan strategy and performData encoding for multiple rounds.
-    function checkUpkeep(bytes calldata) external view override returns (bool upkeepNeeded, bytes memory performData) {
-        for (uint256 i = 0; i < nextRoundId; i++) {
+    function checkUpkeep(bytes calldata checkData) external view override returns (bool upkeepNeeded, bytes memory performData) {
+        uint256 startId = 0;
+        if (checkData.length >= 32) {
+            startId = abi.decode(checkData, (uint256));
+        }
+
+        for (uint256 i = startId; i < nextRoundId; i++) {
             Round storage round = rounds[i];
             if (_isRoundClosable(round, participants[i].length)) {
                 return (true, abi.encode(i));
@@ -178,7 +184,12 @@ contract BountyRaffle is IAutomationCompatible {
 
     // TODO (Issue #6): add stronger validation for performData.
     function performUpkeep(bytes calldata performData) external override {
+        if (performData.length < 32) revert InvalidPerformData();
         uint256 roundId = abi.decode(performData, (uint256));
+        
+        // Ensure round is still closable to prevent wasting gas on duplicate or invalid triggers.
+        _assertClosableRound(roundId, rounds[roundId]);
+        
         closeRoundWithPseudoRandom(roundId);
     }
 

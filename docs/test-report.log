@@ -1,11 +1,52 @@
-No files changed, compilation skipped
-Warning: Failure from "/Users/mayankrises/Desktop/BountyRaffle/cache/invariant/failures/AccountingInvariant/invariant_solvencyBalance" file was ignored because test contract bytecode has changed.
+Compiling 3 files with Solc 0.8.24
+Solc 0.8.24 finished in 1.09s
+Compiler run successful with warnings:
+Warning (5667): Unused function parameter. Remove or comment out the variable name to silence this warning.
+   --> src/BountyRaffle.sol:155:69:
+    |
+155 |     function requestRandomWinner(uint256 roundId) external returns (uint256 requestId) {
+    |                                                                     ^^^^^^^^^^^^^^^^^
+
+Warning (2018): Function state mutability can be restricted to pure
+   --> src/BountyRaffle.sol:135:5:
+    |
+135 |     function claimInstructorFees() external {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to view
+   --> src/BountyRaffle.sol:155:5:
+    |
+155 |     function requestRandomWinner(uint256 roundId) external returns (uint256 requestId) {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to pure
+   --> src/BountyRaffle.sol:163:5:
+    |
+163 |     function fulfillRandomWords(uint256 requestId, uint256[] calldata randomWords) external {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to pure
+   --> src/BountyRaffle.sol:197:5:
+    |
+197 |     function getParticipants(uint256 roundId, uint256 start, uint256 count)
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
 Warning: Failure from "/Users/mayankrises/Desktop/BountyRaffle/cache/invariant/failures/AccountingInvariant/invariant_feesLeqBalance" file was ignored because test contract bytecode has changed.
+Warning: Failure from "/Users/mayankrises/Desktop/BountyRaffle/cache/invariant/failures/AccountingInvariant/invariant_solvencyBalance" file was ignored because test contract bytecode has changed.
 
 Ran 2 tests for test/BountyRaffle.t.sol:BountyRaffleTest
 [PASS] testCreateRoundByInstructor() (gas: 88734)
 [PASS] testEnterAndCloseRound() (gas: 260736)
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 8.32ms (1.47ms CPU time)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 4.56ms (1.52ms CPU time)
+
+Ran 6 tests for test/BountyRaffleAutomation.t.sol:BountyRaffleAutomationTest
+[PASS] testCheckUpkeepDetectsClosableRound() (gas: 147206)
+[PASS] testCheckUpkeepWithStartingIndex() (gas: 252181)
+[PASS] testPerformUpkeepIneligibleRound() (gas: 89247)
+[PASS] testPerformUpkeepInvalidData() (gas: 10307)
+[PASS] testPerformUpkeepNonExistentRound() (gas: 11445)
+[PASS] testPerformUpkeepValid() (gas: 230023)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 4.60ms (3.42ms CPU time)
 
 Ran 3 tests for test/invariant/AccountingInvariant.t.sol:AccountingInvariant
 [PASS] invariant_accountingSafety() (runs: 256, calls: 128000, reverts: 0)
@@ -13,13 +54,13 @@ Ran 3 tests for test/invariant/AccountingInvariant.t.sol:AccountingInvariant
 ╭----------+---------------------+-------+---------+----------╮
 | Contract | Selector            | Calls | Reverts | Discards |
 +=============================================================+
-| Handler  | closeRound          | 32010 | 0       | 0        |
+| Handler  | closeRound          | 32195 | 0       | 0        |
 |----------+---------------------+-------+---------+----------|
-| Handler  | createRound         | 32228 | 0       | 0        |
+| Handler  | createRound         | 31906 | 0       | 0        |
 |----------+---------------------+-------+---------+----------|
-| Handler  | enterRound          | 31740 | 0       | 0        |
+| Handler  | enterRound          | 32155 | 0       | 0        |
 |----------+---------------------+-------+---------+----------|
-| Handler  | setInstructorFeeBps | 32022 | 0       | 0        |
+| Handler  | setInstructorFeeBps | 31744 | 0       | 0        |
 ╰----------+---------------------+-------+---------+----------╯
 
 [PASS] invariant_feesLeqBalance() (runs: 256, calls: 128000, reverts: 0)
@@ -27,13 +68,13 @@ Ran 3 tests for test/invariant/AccountingInvariant.t.sol:AccountingInvariant
 ╭----------+---------------------+-------+---------+----------╮
 | Contract | Selector            | Calls | Reverts | Discards |
 +=============================================================+
-| Handler  | closeRound          | 31879 | 0       | 0        |
+| Handler  | closeRound          | 32164 | 0       | 0        |
 |----------+---------------------+-------+---------+----------|
-| Handler  | createRound         | 32001 | 0       | 0        |
+| Handler  | createRound         | 32209 | 0       | 0        |
 |----------+---------------------+-------+---------+----------|
-| Handler  | enterRound          | 31988 | 0       | 0        |
+| Handler  | enterRound          | 31776 | 0       | 0        |
 |----------+---------------------+-------+---------+----------|
-| Handler  | setInstructorFeeBps | 32132 | 0       | 0        |
+| Handler  | setInstructorFeeBps | 31851 | 0       | 0        |
 ╰----------+---------------------+-------+---------+----------╯
 
 [PASS] invariant_solvencyBalance() (runs: 256, calls: 128000, reverts: 0)
@@ -41,15 +82,15 @@ Ran 3 tests for test/invariant/AccountingInvariant.t.sol:AccountingInvariant
 ╭----------+---------------------+-------+---------+----------╮
 | Contract | Selector            | Calls | Reverts | Discards |
 +=============================================================+
-| Handler  | closeRound          | 31990 | 0       | 0        |
+| Handler  | closeRound          | 32104 | 0       | 0        |
 |----------+---------------------+-------+---------+----------|
-| Handler  | createRound         | 31822 | 0       | 0        |
+| Handler  | createRound         | 31968 | 0       | 0        |
 |----------+---------------------+-------+---------+----------|
-| Handler  | enterRound          | 32137 | 0       | 0        |
+| Handler  | enterRound          | 31947 | 0       | 0        |
 |----------+---------------------+-------+---------+----------|
-| Handler  | setInstructorFeeBps | 32051 | 0       | 0        |
+| Handler  | setInstructorFeeBps | 31981 | 0       | 0        |
 ╰----------+---------------------+-------+---------+----------╯
 
-Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 4.60s (13.13s CPU time)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 4.51s (12.88s CPU time)
 
-Ran 2 test suites in 4.61s (4.61s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
+Ran 3 test suites in 4.51s (4.52s CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
