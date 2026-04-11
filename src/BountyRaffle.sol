@@ -32,6 +32,7 @@ contract BountyRaffle is IAutomationCompatible {
     mapping(uint256 => Round) public rounds;
     mapping(uint256 => address[]) internal participants;
     mapping(address => uint256) public winCount;
+    mapping(address => uint256) public pendingWithdrawals;
 
     IVRFCoordinatorV2Like public vrfCoordinator;
     bytes32 public keyHash;
@@ -39,6 +40,8 @@ contract BountyRaffle is IAutomationCompatible {
     uint16 public requestConfirmations;
     uint32 public callbackGasLimit;
     mapping(uint256 => uint256) public vrfRequestToRoundId;
+
+    bool private locked;
 
     error OnlyInstructor();
     error InvalidFeeBps();
@@ -51,6 +54,9 @@ contract BountyRaffle is IAutomationCompatible {
     error NoParticipants();
     error NotImplemented();
     error InvalidPerformData();
+    error NothingToWithdraw();
+    error TransferFailed();
+    error ReentrancyRequested();
 
     event RoundCreated(uint256 indexed roundId, string name, uint256 entryFee, uint256 closeTimestamp);
     event EnteredRound(uint256 indexed roundId, address indexed participant);
@@ -60,10 +66,18 @@ contract BountyRaffle is IAutomationCompatible {
     event FeeBpsUpdated(uint16 oldFeeBps, uint16 newFeeBps);
     event InstructorFeesClaimed(address indexed treasury, uint256 amount);
     event VrfWinnerRequested(uint256 indexed roundId, uint256 indexed requestId);
+    event PayoutWithdrawn(address indexed user, uint256 amount);
 
     modifier onlyInstructor() {
         if (msg.sender != instructor) revert OnlyInstructor();
         _;
+    }
+
+    modifier nonReentrant() {
+        if (locked) revert ReentrancyRequested();
+        locked = true;
+        _;
+        locked = false;
     }
 
     constructor(address _instructor, address _treasury, uint16 _instructorFeeBps) {
@@ -120,8 +134,11 @@ contract BountyRaffle is IAutomationCompatible {
         _finalizeRound(roundId, winnerIndex);
     }
 
-    function setTreasury(address newTreasury) external {
+    function setTreasury(address newTreasury) external onlyInstructor {
+        if (newTreasury == address(0)) revert InvalidAddress();
+        address oldTreasury = treasury;
         treasury = newTreasury;
+        emit TreasuryUpdated(oldTreasury, newTreasury);
     }
 
     function setInstructorFeeBps(uint16 newFeeBps) external onlyInstructor {
@@ -131,9 +148,42 @@ contract BountyRaffle is IAutomationCompatible {
         emit FeeBpsUpdated(oldFee, newFeeBps);
     }
 
-    // TODO (Issue #4): complete this flow with CEI and robust tests.
-    function claimInstructorFees() external {
-        revert NotImplemented();
+    function claimInstructorFees() external nonReentrant {
+        uint256 amount = accruedInstructorFees;
+        if (amount == 0) revert NothingToWithdraw();
+
+        accruedInstructorFees = 0;
+        (bool ok, bytes memory data) = payable(treasury).call{value: amount}("");
+        if (!ok) {
+            if (data.length > 0) {
+                assembly {
+                    let data_ptr := add(data, 0x20)
+                    revert(data_ptr, mload(data))
+                }
+            }
+            revert TransferFailed();
+        }
+
+        emit InstructorFeesClaimed(treasury, amount);
+    }
+
+    function withdrawPayout() external nonReentrant {
+        uint256 amount = pendingWithdrawals[msg.sender];
+        if (amount == 0) revert NothingToWithdraw();
+
+        pendingWithdrawals[msg.sender] = 0;
+        (bool ok, bytes memory data) = payable(msg.sender).call{value: amount}("");
+        if (!ok) {
+            if (data.length > 0) {
+                assembly {
+                    let data_ptr := add(data, 0x20)
+                    revert(data_ptr, mload(data))
+                }
+            }
+            revert TransferFailed();
+        }
+
+        emit PayoutWithdrawn(msg.sender, amount);
     }
 
     function configureVrf(
@@ -247,9 +297,7 @@ contract BountyRaffle is IAutomationCompatible {
         uint256 winnerPayout = pool - fee;
 
         accruedInstructorFees += fee;
-
-        (bool ok,) = payable(winner).call{value: winnerPayout}("");
-        require(ok, "WINNER_TRANSFER_FAILED");
+        pendingWithdrawals[winner] += winnerPayout;
 
         emit WinnerFinalized(roundId, winner, winnerPayout, fee);
     }
