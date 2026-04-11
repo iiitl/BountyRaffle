@@ -1,0 +1,55 @@
+No files changed, compilation skipped
+Warning: Failure from "/Users/mayankrises/Desktop/BountyRaffle/cache/invariant/failures/AccountingInvariant/invariant_solvencyBalance" file was ignored because test contract bytecode has changed.
+Warning: Failure from "/Users/mayankrises/Desktop/BountyRaffle/cache/invariant/failures/AccountingInvariant/invariant_feesLeqBalance" file was ignored because test contract bytecode has changed.
+
+Ran 2 tests for test/BountyRaffle.t.sol:BountyRaffleTest
+[PASS] testCreateRoundByInstructor() (gas: 88734)
+[PASS] testEnterAndCloseRound() (gas: 260736)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 8.32ms (1.47ms CPU time)
+
+Ran 3 tests for test/invariant/AccountingInvariant.t.sol:AccountingInvariant
+[PASS] invariant_accountingSafety() (runs: 256, calls: 128000, reverts: 0)
+
+╭----------+---------------------+-------+---------+----------╮
+| Contract | Selector            | Calls | Reverts | Discards |
++=============================================================+
+| Handler  | closeRound          | 32010 | 0       | 0        |
+|----------+---------------------+-------+---------+----------|
+| Handler  | createRound         | 32228 | 0       | 0        |
+|----------+---------------------+-------+---------+----------|
+| Handler  | enterRound          | 31740 | 0       | 0        |
+|----------+---------------------+-------+---------+----------|
+| Handler  | setInstructorFeeBps | 32022 | 0       | 0        |
+╰----------+---------------------+-------+---------+----------╯
+
+[PASS] invariant_feesLeqBalance() (runs: 256, calls: 128000, reverts: 0)
+
+╭----------+---------------------+-------+---------+----------╮
+| Contract | Selector            | Calls | Reverts | Discards |
++=============================================================+
+| Handler  | closeRound          | 31879 | 0       | 0        |
+|----------+---------------------+-------+---------+----------|
+| Handler  | createRound         | 32001 | 0       | 0        |
+|----------+---------------------+-------+---------+----------|
+| Handler  | enterRound          | 31988 | 0       | 0        |
+|----------+---------------------+-------+---------+----------|
+| Handler  | setInstructorFeeBps | 32132 | 0       | 0        |
+╰----------+---------------------+-------+---------+----------╯
+
+[PASS] invariant_solvencyBalance() (runs: 256, calls: 128000, reverts: 0)
+
+╭----------+---------------------+-------+---------+----------╮
+| Contract | Selector            | Calls | Reverts | Discards |
++=============================================================+
+| Handler  | closeRound          | 31990 | 0       | 0        |
+|----------+---------------------+-------+---------+----------|
+| Handler  | createRound         | 31822 | 0       | 0        |
+|----------+---------------------+-------+---------+----------|
+| Handler  | enterRound          | 32137 | 0       | 0        |
+|----------+---------------------+-------+---------+----------|
+| Handler  | setInstructorFeeBps | 32051 | 0       | 0        |
+╰----------+---------------------+-------+---------+----------╯
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 4.60s (13.13s CPU time)
+
+Ran 2 test suites in 4.61s (4.61s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
