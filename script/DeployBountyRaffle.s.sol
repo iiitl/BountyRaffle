@@ -11,6 +11,10 @@ contract DeployBountyRaffle is Script {
         address treasury = vm.envAddress("TREASURY");
         uint16 feeBps = uint16(vm.envUint("FEE_BPS"));
 
+        require(privateKey != 0, "PRIVATE_KEY not set");
+        require(instructor != address(0), "INSTRUCTOR cannot be zero address");
+        require(treasury != address(0), "TREASURY cannot be zero address");
+
         vm.startBroadcast(privateKey);
         deployed = new BountyRaffle(instructor, treasury, feeBps);
         vm.stopBroadcast();
