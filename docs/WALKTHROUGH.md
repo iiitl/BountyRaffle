@@ -33,16 +33,24 @@ Improved how the contract interacts with Chainlink Automation for closing expire
 - **[BountyRaffleAutomation.t.sol](../test/BountyRaffleAutomation.t.sol)**: Dedicated test suite for automation logic.
 
 ### Verification Results
-All 6 automation tests passed, covering valid round closures, invalid data handling, and scanning efficiency.
+All 9 automation tests passed, covering positive detections, negative cases (when upkeep should stay false), and race condition hardening.
 
 ```text
 [PASS] testCheckUpkeepDetectsClosableRound() (gas: 147206)
+[PASS] testCheckUpkeepFalseIfAlreadyFinalized() (gas: 279612)
+[PASS] testCheckUpkeepFalseIfNoParticipants() (gas: 104764)
 [PASS] testCheckUpkeepWithStartingIndex() (gas: 252181)
 [PASS] testPerformUpkeepIneligibleRound() (gas: 89247)
 [PASS] testPerformUpkeepInvalidData() (gas: 10307)
 [PASS] testPerformUpkeepNonExistentRound() (gas: 11445)
+[PASS] testPerformUpkeepRevertsIfAlreadyFinalized() (gas: 284160)
 [PASS] testPerformUpkeepValid() (gas: 230023)
 ```
+
+The new test cases specifically verify that:
+- `checkUpkeep` returns `false` if time is up but no one joined.
+- `checkUpkeep` returns `false` if the round was already closed manually by the instructor.
+- `performUpkeep` correctly reverts with `RoundNotClosable` if it tries to execute on a round that is no longer open.
 
 ---
 
