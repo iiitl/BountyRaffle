@@ -67,6 +67,8 @@ contract BountyRaffleTest is Test {
         uint256 treasuryBalanceBefore = treasury.balance;
 
         vm.prank(instructor);
+        vm.expectEmit(true, false, false, true);
+        emit BountyRaffle.InstructorFeesClaimed(treasury, accrued);
         raffle.claimInstructorFees();
 
         assertEq(raffle.accruedInstructorFees(), 0);
